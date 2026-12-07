@@ -14,6 +14,7 @@ class BalloonMarkerManager(
 ): LabelEventAdapter {
   private val drawableHelper = ResourceDrawableIdHelper.getInstance()
   private var balloonMarkers = emptyMap<String, BalloonMarkerAdapter>()
+  private var selectedLabelId: String? = null
   private val layerOption: LabelLayerOptions = LabelLayerOptions.from("balloonLabelLayer")
 
   fun loadLabels(balloonLabels: ReadableArray) {
@@ -48,11 +49,17 @@ class BalloonMarkerManager(
     val layer = kakaoMap?.labelManager?.addLayer(layerOption) ?: return
     layer.removeAll()
     balloonMarkers.forEach { it.value.render(layer) }
+    applySelection()
   }
 
   fun onSelectLabel(labelId: String?) {
+    selectedLabelId = labelId
+    applySelection()
+  }
+
+  private fun applySelection() {
     balloonMarkers.values.forEach{
-      if (labelId == it.id){
+      if (selectedLabelId != null && selectedLabelId == it.id){
         it.on()
       } else {
         it.off()

@@ -28,7 +28,7 @@ class BalloonMarkerAdapter(
   private val activeStyle: LabelStyles
   private val inactiveStyle: LabelStyles
   var active = false
-  private lateinit var label: Label
+  private var label: Label? = null
   init {
     val activeViewGroup = LayoutInflater.from(context).inflate(R.layout.layout_balloon, null) as ViewGroup
     val tv = activeViewGroup.findViewById<TextView>(R.id.tv_callout_balloon)
@@ -52,10 +52,14 @@ class BalloonMarkerAdapter(
   }
 
   fun render(layer: LabelLayer): Label{
-    label = layer.addLabel(
+    val addedLabel = layer.addLabel(
       labelOptions
     )!!
-    return label
+    label = addedLabel
+    if (active) {
+      addedLabel.changeStyles(activeStyle)
+    }
+    return addedLabel
   }
 
   fun toggle() {
@@ -66,11 +70,11 @@ class BalloonMarkerAdapter(
     }
   }
   fun on() {
-    label.changeStyles(activeStyle)
     active = true
+    label?.changeStyles(activeStyle)
   }
   fun off() {
-    label.changeStyles(inactiveStyle)
     active = false
+    label?.changeStyles(inactiveStyle)
   }
 }
