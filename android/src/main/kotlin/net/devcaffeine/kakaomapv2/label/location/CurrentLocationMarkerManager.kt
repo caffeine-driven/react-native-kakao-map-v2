@@ -21,8 +21,8 @@ class CurrentLocationMarkerManager(private val applicationContext: ReactApplicat
   fun loadOption(markerOptionMap: ReadableMap?) {
     if (markerOptionMap == null) {
       markerOption = null
+      return
     }
-    markerOptionMap!!
     val markerImage = markerOptionMap.getString("markerImage")
     if (markerImage == null) {
       markerOption = null
