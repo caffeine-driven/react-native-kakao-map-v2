@@ -17,6 +17,11 @@ class KakaoMapV2ViewManager(
     return MapContainerView(reactContext, applicationContext)
   }
 
+  override fun onDropViewInstance(view: MapContainerView) {
+    view.destroy()
+    super.onDropViewInstance(view)
+  }
+
   @ReactProp(name = "centerPosition")
   public fun setCenter(view: MapContainerView, camera: ReadableMap){
     if (camera.hasKey("latitude") && camera.hasKey("longitude") && camera.hasKey("zoomLevel")) {

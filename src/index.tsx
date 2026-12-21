@@ -49,6 +49,12 @@ interface KakaoMapV2ViewProps extends KakaoMapV2Props {
 
 const ComponentName = 'KakaoMapV2View';
 
+export * from './common';
+export * from './camera';
+export * from './labels';
+export * from './lines';
+export * from './event';
+
 export const KakaoMapV2View =
   UIManager.getViewManagerConfig(ComponentName) != null
     ? requireNativeComponent<KakaoMapV2ViewProps>(ComponentName)

@@ -16,6 +16,8 @@ class BalloonLabelAdapter{
   let balloonLabel: BalloonLabel
   var activeLabelOption: PoiOptions?
   var inactiveLabelOption: PoiOptions?
+  var activeStyleId: String?
+  var inactiveStyleId: String?
   var label: Poi?
   var active: Bool = false
 
@@ -25,13 +27,28 @@ class BalloonLabelAdapter{
 
   }
 
+  func cleanupStyles(kakaoMap: KakaoMap) {
+    let manager = kakaoMap.getLabelManager()
+    if let activeStyleId = self.activeStyleId {
+      manager.removePoiStyle(activeStyleId)
+      self.activeStyleId = nil
+    }
+    if let inactiveStyleId = self.inactiveStyleId {
+      manager.removePoiStyle(inactiveStyleId)
+      self.inactiveStyleId = nil
+    }
+  }
+
   func render(kakaoMap: KakaoMap, layerId: String){
     let layer = kakaoMap.getLabelManager().getLabelLayer(layerID: layerId)
     if layer == nil {
       return
     }
-    self.activeLabelOption = createActiveLabelOption(balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint)
-    self.inactiveLabelOption = createInactiveLabelOption(balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint)
+    let generation = UUID().uuidString
+    self.activeLabelOption = createActiveLabelOption(balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint, generation: generation)
+    self.inactiveLabelOption = createInactiveLabelOption(balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint, generation: generation)
+    self.activeStyleId = self.activeLabelOption?.styleID
+    self.inactiveStyleId = self.inactiveLabelOption?.styleID
     self.label = layer!.addPoi(
       option: self.inactiveLabelOption!,
       at: MapPoint(
@@ -58,20 +75,21 @@ class BalloonLabelAdapter{
   }
 }
 
-private func createInactiveLabelOption(balloonLabel: BalloonLabel, kakaoMap: KakaoMap, anchorPoint: CGPoint) -> PoiOptions {
+private func createInactiveLabelOption(balloonLabel: BalloonLabel, kakaoMap: KakaoMap, anchorPoint: CGPoint, generation: String) -> PoiOptions {
   let image = UIImage(named: balloonLabel.inactiveIcon)
-  return createLabelOption(id: balloonLabel.id+"-inactive", balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint, image: image)
+  return createLabelOption(id: "\(balloonLabel.id)-inactive-\(generation)", balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint, image: image)
 }
 
 
-private func createActiveLabelOption(balloonLabel: BalloonLabel, kakaoMap: KakaoMap, anchorPoint: CGPoint) -> PoiOptions {
+private func createActiveLabelOption(balloonLabel: BalloonLabel, kakaoMap: KakaoMap, anchorPoint: CGPoint, generation: String) -> PoiOptions {
   let image = viewToImage(view: ActiveMarkerView(title: balloonLabel.title, activeImageName: balloonLabel.activeIcon))
-  return createLabelOption(id: balloonLabel.id+"-active", balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint, image: image)
+  return createLabelOption(id: "\(balloonLabel.id)-active-\(generation)", balloonLabel: balloonLabel, kakaoMap: kakaoMap, anchorPoint: anchorPoint, image: image)
 
 }
 
 private func createLabelOption(id: String, balloonLabel: BalloonLabel, kakaoMap: KakaoMap, anchorPoint: CGPoint, image: UIImage?) -> PoiOptions {
   let manager = kakaoMap.getLabelManager()
+  manager.removePoiStyle(id)
   let iconStyle = PoiIconStyle(symbol: image, anchorPoint: anchorPoint)
   let perLevelStyle = PerLevelPoiStyle(iconStyle: iconStyle, level: 0)
   let poiStyle = PoiStyle(styleID: id, styles: [perLevelStyle])
@@ -111,6 +129,7 @@ func viewToImage(view: some View) -> UIImage? {
 
   if let rootVC = UIApplication.shared.windows.first?.rootViewController {
     rootVC.view.insertSubview(ctrl.view, at: 0)
+    defer { ctrl.view.removeFromSuperview() }
     let targetSize = ctrl.view.intrinsicContentSize
     view?.bounds = CGRect(origin: .zero, size: targetSize)
     let renderer = UIGraphicsImageRenderer(size: targetSize)

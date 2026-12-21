@@ -19,7 +19,7 @@ Pod::Spec.new do |s|
 
   install_modules_dependencies(s)
   s.header_dir = "react_native_kakao_map_v2"
-  s.dependency 'KakaoMapsSDK', '2.12.10'
+  s.dependency 'KakaoMapsSDK', '2.12.19'
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     # 모듈 이름을 Swift에서 쓰기 편하게 'KakaoMapV2' 등으로 지정할 수 있습니다.

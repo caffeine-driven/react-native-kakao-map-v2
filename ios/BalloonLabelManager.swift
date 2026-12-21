@@ -14,6 +14,7 @@ class BalloonLabelManager {
   let layerOption: LabelLayerOptions
   let onBalloonLabelSelected: (String?) -> Void
   var balloonLabels: Dictionary<String, BalloonLabelAdapter> = [:]
+  var selectedLabelId: String? = nil
 
   init(onBalloonLabelSelected: @escaping (String?) -> Void, kakaoMap: KakaoMap) {
     self.layerOption = LabelLayerOptions(
@@ -23,6 +24,9 @@ class BalloonLabelManager {
   }
 
   func loadLabels(balloonLabels: Array<BalloonLabel>, kakaoMap: KakaoMap) {
+    self.balloonLabels.values.forEach { adapter in
+      adapter.cleanupStyles(kakaoMap: kakaoMap)
+    }
     self.balloonLabels = Dictionary(
       uniqueKeysWithValues: balloonLabels
         .map({
@@ -44,16 +48,21 @@ class BalloonLabelManager {
     balloonLabels.forEach { (key, value) in
       value.render(kakaoMap: kakaoMap, layerId: self.layerOption.layerID)
     }
+    applySelection()
   }
 
   func onSelectLabel(labelId: String?) {
+    self.selectedLabelId = labelId
+    applySelection()
+  }
+
+  private func applySelection() {
     balloonLabels.forEach { (key, value) in
-      if key == labelId {
+      if let selectedLabelId = self.selectedLabelId, key == selectedLabelId {
         value.on()
       } else {
         value.off()
       }
-
     }
   }
 

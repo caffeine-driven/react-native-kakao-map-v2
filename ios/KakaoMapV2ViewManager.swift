@@ -174,6 +174,7 @@ class KakaoMapV2View : UIView, MapControllerDelegate, KakaoMapEventDelegate {
       onBalloonLabelSelected: self.balloonLabelSelectionHandler, kakaoMap: kakaoMap!
     )
     self.balloonLabelManager?.loadLabels(balloonLabels: self.balloonLabels ?? [], kakaoMap: kakaoMap!)
+    self.balloonLabelManager?.onSelectLabel(labelId: self.selectedBalloonLabel)
     self.balloonLabelManager?.render(kakaoMap: kakaoMap!)
     self.lodLabelMananger = LodLabelManager(onLodLabelSelected: self.lodLabelSelectionHandler, kakaoMap: kakaoMap!)
     self.lodLabelMananger?.loadLabels(lodLabels: self.lodLabels, kakaoMap: kakaoMap!)
